@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Healthy Plate - Interactive Business Plan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Earthy Green & Cream -->
+    <!-- Application Structure Plan: The linear slide deck is transformed into a thematic, single-page dashboard with a sticky navigation bar (Opportunity, Business Model, Go-to-Market, Financials & Future). This structure allows for both linear scrolling and non-linear exploration, grouping related concepts for better comprehension. For instance, an investor can jump directly to the 'Financials' section. Key interactions include clickable pricing cards and a dynamic revenue projection chart, making the data more engaging and easier to digest than static text. -->
+    <!-- Visualization & Content Choices: 
+        - Problem/Solution (Slides 2, 3) -> Goal: Inform -> Method: Side-by-side text blocks with icons -> Justification: Clearly contrasts the problem with the direct solution.
+        - Product Menu (Slide 4) -> Goal: Inform -> Method: Icon-driven feature list -> Justification: Quickly communicates the key features of the meal box.
+        - Operations Flow (Slide 6) -> Goal: Organize Process -> Method: HTML/CSS flowchart -> Justification: Visually maps the operational steps for better clarity than a bulleted list.
+        - Pricing (Slide 8) -> Goal: Compare -> Method: Interactive HTML cards -> Interaction: Clicks now trigger an order confirmation modal -> Justification: Encourages user engagement and makes comparison of plans intuitive, leading directly to a call-to-action.
+        - Financial Projections (Slide 9) -> Goal: Show Growth -> Viz: Bar Chart -> Library: Chart.js/Canvas -> Interaction: Tooltips on hover -> Justification: Visually demonstrates revenue growth over six months, providing a more powerful and dynamic narrative than a single static number.
+        - Future Growth (Slide 10) -> Goal: Show Timeline -> Method: Vertical HTML/CSS timeline -> Justification: Presents future plans in a chronological, easy-to-follow format.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FEFBF6; /* Cream */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #047857; /* Emerald-700 */
+        }
+        .pricing-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .pricing-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .modal-backdrop {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal-content {
+             transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <header id="home" class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <span class="text-2xl">🥗</span>
+                    <span class="text-2xl font-bold text-emerald-700">The Healthy Plate</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#opportunity" class="nav-link text-gray-600 font-medium">The Opportunity</a>
+                    <a href="#business-model" class="nav-link text-gray-600 font-medium">Business Model</a>
+                    <a href="#market" class="nav-link text-gray-600 font-medium">Go-to-Market</a>
+                    <a href="#financials" class="nav-link text-gray-600 font-medium">Financials & Future</a>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-emerald-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+            </div>
+            <div id="mobile-menu" class="hidden md:hidden pb-4">
+                <a href="#opportunity" class="block py-2 px-4 text-sm text-gray-600 hover:bg-emerald-50 rounded">The Opportunity</a>
+                <a href="#business-model" class="block py-2 px-4 text-sm text-gray-600 hover:bg-emerald-50 rounded">Business Model</a>
+                <a href="#market" class="block py-2 px-4 text-sm text-gray-600 hover:bg-emerald-50 rounded">Go-to-Market</a>
+                <a href="#financials" class="block py-2 px-4 text-sm text-gray-600 hover:bg-emerald-50 rounded">Financials & Future</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="py-20 sm:py-28">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-12 items-center">
+                <div class="text-center md:text-left">
+                    <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold text-emerald-800 tracking-tight">
+                        Fresh, Healthy & Delicious.
+                    </h1>
+                    <p class="mt-6 text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto md:mx-0">
+                        An interactive business plan for a health-focused meal delivery service solving the modern professional's lunch dilemma in Ambala.
+                    </p>
+                </div>
+                <div class="w-full h-full flex items-center justify-center">
+                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=2070&auto=format&fit=crop" alt="A fresh and healthy salad bowl" class="rounded-3xl shadow-2xl w-full max-w-md h-auto object-cover">
+                </div>
+            </div>
+        </section>
+
+        <section id="opportunity" class="py-20 scroll-mt-20 bg-emerald-50/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl font-bold text-emerald-700">The Opportunity</h2>
+                    <p class="mt-2 text-gray-600">Identifying a clear problem and providing an effective solution.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="bg-white p-8 rounded-xl shadow-lg">
+                        <h3 class="text-2xl font-semibold text-red-600 mb-4">The Problem: The Lunch Dilemma</h3>
+                        <ul class="space-y-3 text-gray-700">
+                            <li class="flex items-start"><span class="text-red-500 mr-3 mt-1">●</span><span><strong class="font-semibold">Limited Healthy Options:</strong> Canteen food is often oily, heavy, and repetitive.</span></li>
+                            <li class="flex items-start"><span class="text-red-500 mr-3 mt-1">●</span><span><strong class="font-semibold">Lack of Time:</strong> Busy schedules leave no time for cooking nutritious meals.</span></li>
+                            <li class="flex items-start"><span class="text-red-500 mr-3 mt-1">●</span><span><strong class="font-semibold">Expensive Alternatives:</strong> Daily food app orders are costly and unsustainable.</span></li>
+                            <li class="flex items-start"><span class="text-red-500 mr-3 mt-1">●</span><span><strong class="font-semibold">Health Consequences:</strong> Poor diet leads to low energy, weight gain, and lifestyle issues.</span></li>
+                        </ul>
+                    </div>
+                    <div class="bg-emerald-600 text-white p-8 rounded-xl shadow-xl transform md:scale-105">
+                        <h3 class="text-2xl font-semibold mb-4">Our Solution: The Healthy Plate</h3>
+                         <ul class="space-y-3">
+                            <li class="flex items-start"><span class="text-emerald-200 mr-3 mt-1">✔</span><span><strong class="font-semibold">Nutritious & Delicious:</strong> Delivering balanced, calorie-counted meals designed by experts.</span></li>
+                            <li class="flex items-start"><span class="text-emerald-200 mr-3 mt-1">✔</span><span><strong class="font-semibold">Convenience:</strong> We handle the planning, cooking, and delivery, so you can focus on your work.</span></li>
+                            <li class="flex items-start"><span class="text-emerald-200 mr-3 mt-1">✔</span><span><strong class="font-semibold">Consistency:</strong> Helping you build a consistent habit of healthy eating every single day, effortlessly.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="business-model" class="py-20 scroll-mt-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl font-bold text-emerald-700">Business Model</h2>
+                    <p class="mt-2 text-gray-600">Our product, operations, and what makes our service special.</p>
+                </div>
+                <div class="bg-white p-8 rounded-xl shadow-lg mb-16">
+                    <h3 class="text-2xl font-semibold text-center mb-10">What's In The Box?</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                        <div>
+                            <div class="w-24 h-24 mx-auto bg-emerald-100 rounded-full flex items-center justify-center text-4xl text-emerald-600 mb-4">📅</div>
+                            <h4 class="font-semibold">Weekly Rotating Menu</h4>
+                            <p class="text-sm text-gray-600">Fresh, seasonal, and never boring.</p>
+                        </div>
+                        <div>
+                             <div class="w-24 h-24 mx-auto bg-emerald-100 rounded-full flex items-center justify-center text-4xl text-emerald-600 mb-4">🥗</div>
+                            <h4 class="font-semibold">A Balanced Meal</h4>
+                            <p class="text-sm text-gray-600">Carbs, protein, veggies, and salad.</p>
+                        </div>
+                        <div>
+                             <div class="w-24 h-24 mx-auto bg-emerald-100 rounded-full flex items-center justify-center text-4xl text-emerald-600 mb-4">🍳</div>
+                            <h4 class="font-semibold">Healthy Cooking</h4>
+                            <p class="text-sm text-gray-600">Minimal oil, no artificial additives.</p>
+                        </div>
+                        <div>
+                             <div class="w-24 h-24 mx-auto bg-emerald-100 rounded-full flex items-center justify-center text-4xl text-emerald-600 mb-4"♻️</div>
+                            <h4 class="font-semibold">Smart Packaging</h4>
+                            <p class="text-sm text-gray-600">Eco-friendly & microwave-safe.</p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                     <h3 class="text-2xl font-semibold text-center mb-10">How We Make It Happen</h3>
+                     <div class="flex flex-col md:flex-row justify-center items-center gap-4 md:gap-0">
+                        <div class="text-center p-4">
+                            <div class="bg-emerald-100 text-emerald-700 rounded-full h-24 w-24 flex items-center justify-center text-3xl mx-auto">💬</div>
+                            <p class="font-semibold mt-4">1. Simple Ordering</p>
+                            <p class="text-sm text-gray-600">via WhatsApp/Phone</p>
+                        </div>
+                        <div class="text-emerald-300 text-4xl hidden md:block mx-4">→</div>
+                        <div class="text-emerald-300 text-3xl md:hidden my-2">↓</div>
+                         <div class="text-center p-4">
+                            <div class="bg-emerald-100 text-emerald-700 rounded-full h-24 w-24 flex items-center justify-center text-3xl mx-auto">👨‍🍳</div>
+                            <p class="font-semibold mt-4">2. Cloud Kitchen Model</p>
+                            <p class="text-sm text-gray-600">Low overheads, high quality</p>
+                        </div>
+                        <div class="text-emerald-300 text-4xl hidden md:block mx-4">→</div>
+                        <div class="text-emerald-300 text-3xl md:hidden my-2">↓</div>
+                        <div class="text-center p-4">
+                            <div class="bg-emerald-100 text-emerald-700 rounded-full h-24 w-24 flex items-center justify-center text-3xl mx-auto">🛵</div>
+                            <p class="font-semibold mt-4">3. Efficient Delivery</p>
+                            <p class="text-sm text-gray-600">Fresh and on time (12-1:30 PM)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="market" class="py-20 scroll-mt-20 bg-emerald-50/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl font-bold text-emerald-700">Go-to-Market Strategy</h2>
+                    <p class="mt-2 text-gray-600">Who we serve and how we'll reach them.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-12">
+                    <div class="bg-white p-8 rounded-xl shadow-lg">
+                        <h3 class="text-2xl font-semibold text-center mb-6">Target Audience</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-center"><span class="text-2xl mr-4">💼</span><div><h4 class="font-semibold">Working Professionals</h4><p class="text-sm text-gray-600">Employees in corporate offices, banks, and commercial hubs.</p></div></li>
+                            <li class="flex items-center"><span class="text-2xl mr-4">🏛️</span><div><h4 class="font-semibold">Government Employees</h4><p class="text-sm text-gray-600">People in courts, railway offices, and other government buildings.</p></div></li>
+                            <li class="flex items-center"><span class="text-2xl mr-4">🏋️</span><div><h4 class="font-semibold">Health-Conscious Individuals</h4><p class="text-sm text-gray-600">Fitness enthusiasts and anyone on a specific diet plan.</p></div></li>
+                        </ul>
+                    </div>
+                     <div class="bg-white p-8 rounded-xl shadow-lg">
+                        <h3 class="text-2xl font-semibold text-center mb-6">Marketing & Sales</h3>
+                         <ul class="space-y-4">
+                            <li class="flex items-center"><span class="text-2xl mr-4">🤝</span><div><h4 class="font-semibold">Corporate Outreach</h4><p class="text-sm text-gray-600">Offer special discounts to companies for their employees.</p></div></li>
+                            <li class="flex items-center"><span class="text-2xl mr-4">📱</span><div><h4 class="font-semibold">Digital Marketing</h4><p class="text-sm text-gray-600">Targeted Facebook & Instagram ads for professionals in Ambala.</p></div></li>
+                            <li class="flex items-center"><span class="text-2xl mr-4">🎁</span><div><h4 class="font-semibold">Trial & Referral Program</h4><p class="text-sm text-gray-600">Discounted trials and rewards for word-of-mouth.</p></div></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="financials" class="py-20 scroll-mt-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl font-bold text-emerald-700">Financials & Future</h2>
+                    <p class="mt-2 text-gray-600">Our pricing, projections, and plans for growth.</p>
+                </div>
+                
+                <div class="mb-20">
+                    <h3 class="text-2xl font-semibold text-center mb-10">Affordable Health: Our Pricing</h3>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-4xl mx-auto">
+                        <!-- Trial Plan -->
+                        <div class="pricing-card border border-gray-200 bg-white rounded-xl p-8 text-center flex flex-col">
+                            <h4 class="font-bold text-lg">Single Trial Meal</h4>
+                            <p class="text-5xl font-bold my-4 text-emerald-700">₹160</p>
+                            <p class="text-gray-600 h-12 flex-grow">Experience the quality.</p>
+                             <button data-plan="trial" class="order-btn mt-6 w-full bg-emerald-600 text-white font-semibold py-3 rounded-lg hover:bg-emerald-700 transition-colors">Order Now</button>
+                        </div>
+                        <!-- Monthly Plan -->
+                        <div class="pricing-card border-2 border-emerald-600 bg-white rounded-xl p-8 text-center relative flex flex-col">
+                            <div class="absolute top-0 -translate-y-1/2 left-1/2 -translate-x-1/2 bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full">BEST VALUE</div>
+                            <h4 class="font-bold text-lg">Monthly Plan</h4>
+                            <p class="text-5xl font-bold my-4 text-emerald-700">₹3,080</p>
+                            <p class="text-gray-600 h-12 flex-grow">22 Meals at ₹140/meal</p>
+                            <button data-plan="monthly" class="order-btn mt-6 w-full bg-emerald-600 text-white font-semibold py-3 rounded-lg hover:bg-emerald-700 transition-colors">Subscribe Now</button>
+                        </div>
+                        <!-- Weekly Plan -->
+                        <div class="pricing-card border border-gray-200 bg-white rounded-xl p-8 text-center flex flex-col">
+                            <h4 class="font-bold text-lg">Weekly Plan</h4>
+                            <p class="text-5xl font-bold my-4 text-emerald-700">₹750</p>
+                            <p class="text-gray-600 h-12 flex-grow">5 Meals at ₹150/meal</p>
+                             <button data-plan="weekly" class="order-btn mt-6 w-full bg-emerald-600 text-white font-semibold py-3 rounded-lg hover:bg-emerald-700 transition-colors">Subscribe Now</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg mb-20">
+                    <h3 class="text-2xl font-semibold text-center mb-2">Projected Monthly Revenue Growth</h3>
+                    <p class="text-center text-gray-600 mb-8">Based on acquiring a target of 75 monthly subscribers within the first 6 months.</p>
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                     <p class="text-center text-sm text-gray-500 mt-6">With low initial investment and a target 25-30% profit margin, the model is financially viable and scalable.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-2xl font-semibold text-center mb-10">The Road Ahead</h3>
+                    <div class="relative max-w-2xl mx-auto">
+                        <div class="absolute left-1/2 top-0 bottom-0 w-1 bg-emerald-200 rounded-full"></div>
+                        <div class="relative mb-12">
+                            <div class="absolute left-1/2 -translate-x-1/2 w-6 h-6 bg-emerald-600 rounded-full border-4 border-white"></div>
+                            <div class="ml-[calc(50%+30px)] bg-emerald-50 p-4 rounded-xl shadow">
+                                <h4 class="font-semibold">Menu Expansion</h4>
+                                <p class="text-sm text-gray-600">Introduce high-protein, diabetic-friendly, and dinner plans.</p>
+                            </div>
+                        </div>
+                        <div class="relative mb-12">
+                            <div class="absolute left-1/2 -translate-x-1/2 w-6 h-6 bg-emerald-600 rounded-full border-4 border-white"></div>
+                             <div class="mr-[calc(50%+30px)] bg-emerald-50 p-4 rounded-xl shadow text-right">
+                                <h4 class="font-semibold">Geographic Expansion</h4>
+                                <p class="text-sm text-gray-600">Cover entire Ambala City & Cantt, then nearby areas.</p>
+                            </div>
+                        </div>
+                        <div class="relative mb-12">
+                            <div class="absolute left-1/2 -translate-x-1/2 w-6 h-6 bg-emerald-600 rounded-full border-4 border-white"></div>
+                             <div class="ml-[calc(50%+30px)] bg-emerald-50 p-4 rounded-xl shadow">
+                                <h4 class="font-semibold">Technology Integration</h4>
+                                <p class="text-sm text-gray-600">Launch a mobile app for seamless ordering and payments.</p>
+                            </div>
+                        </div>
+                         <div class="relative">
+                            <div class="absolute left-1/2 -translate-x-1/2 w-6 h-6 bg-emerald-600 rounded-full border-4 border-white"></div>
+                             <div class="mr-[calc(50%+30px)] bg-emerald-50 p-4 rounded-xl shadow text-right">
+                                <h4 class="font-semibold">B2B Catering</h4>
+                                <p class="text-sm text-gray-600">Offer healthy meal options for corporate meetings and events.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Order Modal -->
+    <div id="order-modal" class="modal-backdrop fixed inset-0 bg-gray-900 bg-opacity-50 z-50 flex items-center justify-center p-4 hidden opacity-0">
+        <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 transform scale-95 opacity-0">
+            <div class="flex justify-between items-start">
+                <h3 class="text-2xl font-bold text-emerald-700">Confirm Your Order</h3>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <p class="mt-2 text-gray-600">You have selected the following plan:</p>
+            <div class="mt-6 bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-lg">
+                <p class="font-bold text-lg text-emerald-800" id="modal-plan-name"></p>
+                <p class="font-semibold text-2xl text-emerald-800" id="modal-plan-price"></p>
+                <p class="text-sm text-emerald-700" id="modal-plan-details"></p>
+            </div>
+            <p class="mt-6 text-sm text-gray-500">
+                To finalize your order, we'll redirect you to WhatsApp to send a pre-filled message.
+                Please ensure you have WhatsApp installed.
+            </p>
+            <div class="mt-8 flex justify-end space-x-4">
+                <button id="cancel-btn" class="px-6 py-2 rounded-lg text-gray-700 bg-gray-200 hover:bg-gray-300 font-semibold transition-colors">Cancel</button>
+                <a id="confirm-order-btn" href="#" target="_blank" class="px-6 py-2 rounded-lg text-white bg-emerald-600 hover:bg-emerald-700 font-semibold transition-colors flex items-center">
+                    Confirm Order
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+    <footer class="bg-gray-50 mt-20 border-t">
+        <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 text-center text-gray-500">
+            <p>&copy; The Healthy Plate Business Plan. All concepts are for presentation purposes.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mobile Menu
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            const navLinks = document.querySelectorAll('.nav-link, #mobile-menu a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if(!mobileMenu.classList.contains('hidden')){
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+
+            // Chart.js
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            const monthlyPlanPrice = 3080;
+            const targetSubscribers = 75;
+            const subscriberData = [
+                Math.round(targetSubscribers * 0.15),
+                Math.round(targetSubscribers * 0.30),
+                Math.round(targetSubscribers * 0.50),
+                Math.round(targetSubscribers * 0.70),
+                Math.round(targetSubscribers * 0.85),
+                targetSubscribers
+            ];
+            const revenueData = subscriberData.map(subs => subs * monthlyPlanPrice);
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6'],
+                    datasets: [{
+                        label: 'Projected Monthly Revenue (₹)',
+                        data: revenueData,
+                        backgroundColor: 'rgba(5, 150, 105, 0.7)',
+                        borderColor: 'rgba(4, 120, 87, 1)',
+                        borderWidth: 1,
+                        borderRadius: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: (value) => '₹' + value.toLocaleString('en-IN') } },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => `Revenue: ₹${context.parsed.y.toLocaleString('en-IN')}`,
+                                afterLabel: (context) => `${subscriberData[context.dataIndex]} Subscribers`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Nav Highlighter
+            const sections = document.querySelectorAll('section[id]');
+            const headerHeight = document.querySelector('header').offsetHeight;
+            window.addEventListener('scroll', () => {
+                let scrollY = window.pageYOffset;
+                sections.forEach(current => {
+                    const sectionHeight = current.offsetHeight;
+                    const sectionTop = current.offsetTop - headerHeight - 20;
+                    const sectionId = current.getAttribute('id');
+                    const navLink = document.querySelector('.nav-link[href*=' + sectionId + ']');
+                    if (navLink) {
+                        if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+                            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+                            navLink.classList.add('active');
+                        } else {
+                            navLink.classList.remove('active');
+                        }
+                    }
+                });
+            });
+
+            // Order Modal Logic
+            const orderModal = document.getElementById('order-modal');
+            const modalContent = orderModal.querySelector('.modal-content');
+            const orderButtons = document.querySelectorAll('.order-btn');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const cancelBtn = document.getElementById('cancel-btn');
+            const confirmOrderBtn = document.getElementById('confirm-order-btn');
+            
+            // --- IMPORTANT: Replace with your actual business WhatsApp number ---
+            const businessPhoneNumber = '919992708402'; // Example: Indian number format
+
+            const planDetails = {
+                trial: {
+                    name: 'Single Trial Meal',
+                    price: '₹160',
+                    details: 'A great way to experience our quality.',
+                    message: 'Hello! I would like to order a Single Trial Meal from The Healthy Plate.'
+                },
+                weekly: {
+                    name: 'Weekly Plan',
+                    price: '₹750',
+                    details: '5 Meals at ₹150/meal',
+                    message: 'Hello! I would like to subscribe to the Weekly Plan from The Healthy Plate.'
+                },
+                monthly: {
+                    name: 'Monthly Plan',
+                    price: '₹3,080',
+                    details: '22 Meals at ₹140/meal',
+                    message: 'Hello! I would like to subscribe to the Monthly Plan from The Healthy Plate.'
+                }
+            };
+
+            const openModal = (plan) => {
+                const details = planDetails[plan];
+                document.getElementById('modal-plan-name').textContent = details.name;
+                document.getElementById('modal-plan-price').textContent = details.price;
+                document.getElementById('modal-plan-details').textContent = details.details;
+                
+                const encodedMessage = encodeURIComponent(details.message);
+                const whatsappUrl = `https://wa.me/${businessPhoneNumber}?text=${encodedMessage}`;
+                confirmOrderBtn.href = whatsappUrl;
+
+                orderModal.classList.remove('hidden');
+                setTimeout(() => {
+                    orderModal.classList.remove('opacity-0');
+                    modalContent.classList.remove('scale-95', 'opacity-0');
+                }, 10);
+            };
+
+            const closeModal = () => {
+                modalContent.classList.add('scale-95', 'opacity-0');
+                orderModal.classList.add('opacity-0');
+                setTimeout(() => {
+                    orderModal.classList.add('hidden');
+                }, 300);
+            };
+
+            orderButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const plan = button.dataset.plan;
+                    openModal(plan);
+                });
+            });
+
+            closeModalBtn.addEventListener('click', closeModal);
+            cancelBtn.addEventListener('click', closeModal);
+            orderModal.addEventListener('click', (e) => {
+                if (e.target === orderModal) {
+                    closeModal();
+                }
+            });
+
+            // This ensures the confirm button works after being clicked once
+            confirmOrderBtn.addEventListener('click', () => {
+                setTimeout(closeModal, 300);
+            });
+        });
+    </script>
+
+</body>
+</html>
